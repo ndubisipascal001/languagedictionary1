@@ -1,9 +1,9 @@
 import os
 import runpy
-import subprocess  # new
-import sys  # new
-import tkinter as tk  # new
-from tkinter import ttk  # new
+import subprocess
+import sys
+import tkinter as tk
+from tkinter import tk
 
 folder = os.path.dirname(__file__)
 
@@ -15,7 +15,7 @@ languages = {
     "5": ("Dictionary 2", "dictionary2.py")
 }
 
-def gui():  # new
+def gui():
     def translate():
         file = languages[[k for k, v in languages.items() if v[0] == lang.get()][0]][1]
         out = subprocess.run([sys.executable, os.path.join(folder, file)],
@@ -41,7 +41,7 @@ while True:
     for key, value in languages.items():
         print(key + ". " + value[0])
 
-    print("6. GUI version")  # new
+    print("6. GUI version")
     print("0. Exit")
 
     choice = input("Pick a language: ")
@@ -50,7 +50,7 @@ while True:
         print("Goodbye!")
         break
 
-    elif choice == "6":  # new
+    elif choice == "6":
         gui()
 
     elif choice in languages:
