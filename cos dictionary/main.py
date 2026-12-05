@@ -1,61 +1,63 @@
-import os
-import runpy
-import subprocess
-import sys
-import tkinter as tk
-from tkinter import tk
+from tkinter import Button, Entry, Label, StringVar, Tk, ttk
+import Hausa
+import Igbo
+import Tarok
+import ogoni
+import yoruba
 
-folder = os.path.dirname(__file__)
-
-languages = {
-    "1": ("Hausa", "Hausa.py"),
-    "2": ("Tarok", "Tarok.py"),
-    "3": ("Yoruba", "yoruba.py"),
-    "4": ("Ogoni", "ogoni.py"),
-    "5": ("Dictionary 2", "dictionary2.py")
+LANGUAGES = {
+    "Hausa": Hausa.hausa_dictionary,
+    "Igbo": Igbo.igbo_dictionary,
+    "Tarok": Tarok.tarok_dictionary,
+    "Ogoni": ogoni.ogoni_language,
+    "Yoruba": yoruba.yoruba_language,
 }
 
-def gui():
+
+def create_main_window():
+    window = Tk()
+    window.title("Language Dictionary")
+    window.geometry("400x240")
+
+
+    language = StringVar(window, "Select Language.")
+    result = StringVar(window, "")
+    Label(window, text="Choose a language", font=("Arial", 14)).pack(pady=15)
+    ttk.Combobox(
+        window,
+        textvariable=language,
+        values=list(LANGUAGES),
+        state="readonly",
+        width=30,
+    ).pack(pady=5)
+
+    word_entry = Entry(window, width=35)
+    word_entry.pack(pady=10)
+
     def translate():
-        file = languages[[k for k, v in languages.items() if v[0] == lang.get()][0]][1]
-        out = subprocess.run([sys.executable, os.path.join(folder, file)],
-                             input=entry.get() + "\n", capture_output=True,
-                             text=True, timeout=5).stdout
-        result.config(text=out.strip())
+        word = word_entry.get().lower().strip()
+        dictionary = LANGUAGES[language.get()]
+        normalized_dictionary = {
+            english_word.lower().strip(): translated_word
+            for english_word, translated_word in dictionary.items()
+        }
 
-    root = tk.Tk()
-    root.title("Translator")
-    lang = ttk.Combobox(root, values=[v[0] for v in languages.values()], state="readonly")
-    lang.current(0)
-    entry = tk.Entry(root)
-    result = tk.Label(root, font=("Arial", 12))
-    lang.pack(padx=20, pady=5)
-    entry.pack(padx=20, pady=5)
-    tk.Button(root, text="Translate", command=translate).pack(pady=5)
-    result.pack(pady=10)
-    root.mainloop()
+        if word in normalized_dictionary:
+            result.set(normalized_dictionary[word])
+            return
 
-while True:
-    print("\n=== Language Translator ===")
+        for english_word, translated_word in dictionary.items():
+            if translated_word.lower().strip() == word:
+                result.set(english_word)
+                return
 
-    for key, value in languages.items():
-        print(key + ". " + value[0])
+        result.set("Word not found")
 
-    print("6. GUI version")
-    print("0. Exit")
+    Button(window, text="Translate", command=translate, width=20).pack(pady=5)
+    Label(window, textvariable=result, font=("Arial", 12), wraplength=350).pack(pady=10)
+    word_entry.bind("<Return>", lambda event: translate())
+    return window
 
-    choice = input("Pick a language: ")
 
-    if choice == "0":
-        print("Goodbye!")
-        break
-
-    elif choice == "6":
-        gui()
-
-    elif choice in languages:
-        file = languages[choice][1]
-        runpy.run_path(os.path.join(folder, file))
-
-    else:
-        print("Invalid choice, try again.")
+if __name__ == "__main__":
+    create_main_window().mainloop()
